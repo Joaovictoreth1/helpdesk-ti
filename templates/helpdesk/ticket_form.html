@@ -6,10 +6,12 @@
   <div><a class="text-link" href="{% url 'ticket_list' %}">← Voltar aos chamados</a><h1>Novo chamado</h1><p>Descreva a solicitação e informe seu setor para facilitar o atendimento.</p></div>
 </section>
 <section class="card form-card">
-  <form method="post" class="form-stack">
+  <form method="post" enctype="multipart/form-data" class="form-stack">
     {% csrf_token %}
     {{ form.as_div }}
     <div class="form-actions"><button class="button primary">Criar chamado</button><a class="button secondary-button" href="{% url 'ticket_list' %}">Cancelar</a></div>
   </form>
 </section>
+<aside class="card form-card related-articles" hidden><h2>Artigos relacionados</h2><ul class="recent-list" data-suggestions></ul></aside>
+{{ suggestions|json_script:"article-suggestions" }}
 {% endblock %}

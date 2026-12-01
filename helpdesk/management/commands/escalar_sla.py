@@ -15,7 +15,7 @@ class Command(BaseCommand):
         recipients = list(get_user_model().objects.filter(is_active=True, groups__name=MANAGER)
                           .values_list("email", flat=True))
         counts = {"risco": 0, "vencido": 0}
-        queue = Ticket.objects.exclude(status__in=Ticket.FINAL_STATUSES)
+        queue = Ticket.objects.filter(archived_at__isnull=True).exclude(status__in=Ticket.FINAL_STATUSES)
         for pk in queue.values_list("pk", flat=True).iterator():
             with transaction.atomic():
                 ticket = queue.select_for_update().filter(pk=pk).first()

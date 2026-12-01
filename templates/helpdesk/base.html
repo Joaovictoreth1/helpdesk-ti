@@ -4,9 +4,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
   <title>{% block title %}Visão geral{% endblock %} | Helpdesk TI</title>
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4" defer></script>
+  {% if debug %}<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4" defer></script>{% endif %}
+  <script src="{% static 'helpdesk/workspace.js' %}"></script>
   <link rel="stylesheet" href="{% static 'helpdesk/app.css' %}">
   {% block head %}{% endblock %}
 </head>
@@ -24,7 +25,10 @@
       {% with page=request.resolver_match.url_name %}
       <a href="{% url 'dashboard' %}" {% if page == 'dashboard' %}aria-current="page"{% endif %}>{% include "helpdesk/icon.html" with icon="dashboard" %} Visão geral</a>
       <a href="{% url 'ticket_list' %}" {% if page == 'ticket_list' or page == 'ticket_create' or page == 'ticket_detail' %}aria-current="page"{% endif %}>{% include "helpdesk/icon.html" with icon="ticket" %} Chamados</a>
+      <a href="{% url 'board' %}" {% if page == 'board' %}aria-current="page"{% endif %}>{% include "helpdesk/icon.html" with icon="dashboard" %} Quadro Kanban</a>
       <a href="{% url 'monitoring_list' %}" {% if page == 'monitoring_list' or page == 'device_history' %}aria-current="page"{% endif %}>{% include "helpdesk/icon.html" with icon="server" %} Infraestrutura</a>
+      <a href="{% url 'knowledge' %}" {% if page == 'knowledge' or page == 'article_detail' %}aria-current="page"{% endif %}>{% include "helpdesk/icon.html" with icon="search" %} Base de conhecimento</a>
+      {% if can_report %}<a href="{% url 'reports' %}" {% if page == 'reports' %}aria-current="page"{% endif %}>{% include "helpdesk/icon.html" with icon="activity" %} Relatórios</a>{% endif %}
       {% endwith %}
     </nav>
     <div class="sidebar-footer">
@@ -39,11 +43,12 @@
     <header class="topbar">
       <span class="breadcrumb">Central de TI <span aria-hidden="true">/</span> <strong>{% block breadcrumb %}Visão geral{% endblock %}</strong></span>
       {% now "l, d \d\e F" as current_date %}
-      <span class="date-label">{{ current_date|capfirst }}</span>
+      <div class="top-actions"><span class="date-label">{{ current_date|capfirst }}</span><button type="button" class="button secondary-button theme-toggle" data-theme-toggle aria-pressed="false">Alternar tema</button></div>
     </header>
     <main id="conteudo" class="content">{% block content %}{% endblock %}</main>
   </div>
 </div>
+<div class="toast-stack" data-toasts aria-live="polite">{% for message in messages %}<p class="toast">{{ message }}</p>{% endfor %}</div>
 {% else %}
 <main id="conteudo" class="auth-layout">{% block anonymous %}{% endblock %}</main>
 {% endif %}

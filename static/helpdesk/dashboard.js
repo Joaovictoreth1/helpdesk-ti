@@ -13,8 +13,8 @@
       type: "line",
       data: { labels: data.days, datasets: [{ label: "Novos chamados", data: data.trend, borderColor: blue, backgroundColor: fill, fill: true, tension: 0.34, borderWidth: 2.5, pointRadius: 3, pointHoverRadius: 5, pointBackgroundColor: "#fff", pointBorderWidth: 2 }] },
       options: { ...shared, interaction: { intersect: false, mode: "index" }, scales: {
-        x: { grid: { display: false }, border: { display: false }, ticks: { color: "#62728b", maxTicksLimit: 10 } },
-        y: { beginAtZero: true, suggestedMax: 4, grid: { color: "#edf1f7" }, border: { display: false }, ticks: { precision: 0, color: "#62728b", padding: 8 } },
+        x: { grid: { display: false }, border: { display: false }, ticks: { color: "#8293ad", maxTicksLimit: 10 } },
+        y: { beginAtZero: true, suggestedMax: 4, grid: { color: "#8193ae45" }, border: { display: false }, ticks: { precision: 0, color: "#8293ad", padding: 8 } },
       } },
     });
     const hasTickets = data.status.some(Boolean);

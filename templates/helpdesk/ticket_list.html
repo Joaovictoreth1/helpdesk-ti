@@ -26,7 +26,7 @@
           <td><a class="table-title" href="{% url 'ticket_detail' ticket.pk %}"><small>#{{ ticket.pk }}</small>{{ ticket.title }}</a></td>
           <td>{{ ticket.get_sector_display }}</td><td><span class="badge {{ ticket.priority }}">{{ ticket.get_priority_display }}</span></td>
           <td><span class="badge {{ ticket.status }}">{{ ticket.get_status_display }}</span></td>
-          <td>{% if ticket.overdue %}<span class="badge down">Vencido</span>{% else %}{{ ticket.sla_deadline|date:"d/m H:i" }}{% endif %}</td>
+          <td>{{ ticket.sla_deadline|date:"d/m H:i" }} {% include "helpdesk/sla_badge.html" %}</td>
           <td>{% if ticket.assignee %}{{ ticket.assignee.get_full_name|default:ticket.assignee.username }}{% else %}—{% endif %}</td>
         </tr>
       {% empty %}<tr><td colspan="6" class="empty">Nenhum chamado corresponde à busca.</td></tr>{% endfor %}

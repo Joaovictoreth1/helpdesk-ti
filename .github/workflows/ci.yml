@@ -7,6 +7,7 @@ jobs:
     env:
       DJANGO_SECRET_KEY: chave-exclusiva-de-testes
       DB_ENGINE: sqlite
+      DJANGO_SSL_REDIRECT: "0"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

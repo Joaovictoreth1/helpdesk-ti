@@ -10,6 +10,9 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-helpdesk}
       POSTGRES_USER: ${POSTGRES_USER:-helpdesk}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
+      DJANGO_MEDIA_ROOT: /home/app/media
+    volumes:
+      - attachments:/home/app/media
     ports:
       - "127.0.0.1:${WEB_PORT:-8000}:8000"
     depends_on:
@@ -36,3 +39,4 @@ services:
 
 volumes:
   postgres-data:
+  attachments:

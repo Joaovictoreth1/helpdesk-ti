@@ -22,6 +22,10 @@
     </article>
   {% endfor %}
 </section>
+<section class="card report-filter csat-summary" aria-label="Satisfação do atendimento">
+  <div><h2>Satisfação do atendimento (CSAT)</h2><p>{{ feedback_count }} avaliaç{{ feedback_count|pluralize:"ão,ões" }} recebida{{ feedback_count|pluralize }}</p></div>
+  <strong>{% if csat != None %}{{ csat|floatformat:1 }} / 5{% else %}—{% endif %}</strong>
+</section>
 <section class="analytics" aria-label="Análise de chamados">
   <article class="card chart-card">
     <div class="card-heading"><div><h2>Volume de chamados</h2><p>Chamados abertos por dia</p></div><span class="subtle-tag">Últimos 14 dias</span></div>

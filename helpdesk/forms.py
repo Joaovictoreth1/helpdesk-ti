@@ -1,10 +1,12 @@
 from django import forms
 
 from .access import operators
-from .models import Comment, Ticket
+from .attachments import validate_upload
+from .models import Comment, Feedback, Ticket
 
 
 class TicketForm(forms.ModelForm):
+    attachment = forms.FileField(label="Anexo (opcional)", required=False, validators=[validate_upload])
     class Meta:
         model = Ticket
         fields = ("title", "description", "sector", "category", "priority")
@@ -22,6 +24,7 @@ class TicketUpdateForm(forms.ModelForm):
 
 
 class CommentForm(forms.ModelForm):
+    attachment = forms.FileField(label="Anexo (opcional)", required=False, validators=[validate_upload])
     def __init__(self, *args, operator=False, **kwargs):
         super().__init__(*args, **kwargs)
         if not operator:
@@ -31,3 +34,10 @@ class CommentForm(forms.ModelForm):
         model = Comment
         fields = ("body", "internal")
         widgets = {"body": forms.Textarea(attrs={"rows": 3, "placeholder": "Registre uma atualização..."})}
+
+
+class FeedbackForm(forms.ModelForm):
+    class Meta:
+        model = Feedback
+        fields = ("score", "body")
+        widgets = {"body": forms.Textarea(attrs={"rows": 3})}

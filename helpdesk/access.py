@@ -17,7 +17,9 @@ def works_queue(user):
 
 
 def visible_tickets(user):
-    tickets = Ticket.objects.all()
+    tickets = Ticket.objects.filter(archived_at__isnull=True)
+    if not user.is_authenticated:
+        return tickets.none()
     return tickets if works_queue(user) else tickets.filter(requester=user)
 
 
@@ -25,3 +27,7 @@ def operators():
     return get_user_model().objects.filter(is_active=True).filter(
         Q(is_superuser=True) | Q(groups__name__in=(TECHNICIAN, MANAGER))
     ).distinct()
+
+
+def workspace_permissions(request):
+    return {"can_report": request.user.is_authenticated and is_manager(request.user)}

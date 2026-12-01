@@ -5,6 +5,8 @@ from django.core.validators import MaxValueValidator, MinValueValidator, RegexVa
 from django.db import models, transaction
 from django.utils import timezone
 
+from .attachments import attachment_path, validate_upload
+
 
 class Ticket(models.Model):
     class Sector(models.TextChoices):
@@ -62,6 +64,7 @@ class Ticket(models.Model):
     paused_duration = models.DurationField(default=timedelta, editable=False)
     response_pause = models.DurationField(default=timedelta, editable=False)
     escalated_at = models.DateTimeField("escalado em", editable=False, null=True)
+    archived_at = models.DateTimeField("arquivado em", editable=False, null=True)
 
     class Meta:
         ordering = ("-created_at", "-pk")
@@ -174,6 +177,33 @@ class Comment(models.Model):
 
     def __str__(self):
         return f"Comentário no chamado #{self.ticket_id}"
+
+
+class TicketAttachment(models.Model):
+    ticket = models.ForeignKey(Ticket, on_delete=models.CASCADE, related_name="attachments")
+    comment = models.ForeignKey(Comment, on_delete=models.CASCADE, related_name="attachments", null=True, blank=True)
+    file = models.FileField(upload_to=attachment_path, validators=[validate_upload])
+    name = models.CharField(max_length=255)
+
+
+class Feedback(models.Model):
+    ticket = models.OneToOneField(Ticket, on_delete=models.CASCADE, related_name="feedback")
+    score = models.PositiveSmallIntegerField("nota", choices=[(i, str(i)) for i in range(1, 6)])
+    body = models.TextField("comentário da avaliação", max_length=2000, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class Article(models.Model):
+    title = models.CharField("título", max_length=160)
+    category = models.CharField("categoria", max_length=20, choices=Ticket.Category)
+    body = models.TextField("conteúdo")
+
+    class Meta:
+        ordering = ("title", "pk")
+        verbose_name = "artigo"
+
+    def __str__(self):
+        return self.title
 
 
 class Device(models.Model):

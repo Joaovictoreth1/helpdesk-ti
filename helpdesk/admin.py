@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django import forms
 
-from .models import CheckResult, Comment, Device, Ticket, TicketAudit
+from .models import Article, CheckResult, Comment, Device, Feedback, Ticket, TicketAudit
 
 
 @admin.register(Ticket)
@@ -13,6 +13,9 @@ class TicketAdmin(admin.ModelAdmin):
 
     def save_model(self, request, obj, form, change):
         obj.save(actor=request.user)
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(TicketAudit)
@@ -30,6 +33,8 @@ class TicketAuditAdmin(admin.ModelAdmin):
 
 
 admin.site.register(Comment)
+admin.site.register(Article)
+admin.site.register(Feedback)
 
 
 class DeviceAdminForm(forms.ModelForm):

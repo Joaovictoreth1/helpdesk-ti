@@ -1,0 +1,23 @@
+{% extends "helpdesk/base.html" %}
+{% block title %}Relatórios{% endblock %}
+{% block breadcrumb %}Relatórios{% endblock %}
+{% block content %}
+<section class="page-heading"><div><div class="eyebrow"><span></span> GESTÃO DE SERVIÇOS</div><h1>Relatórios</h1><p>SLA, tempo de resolução, idade do backlog e satisfação por responsável.</p></div></section>
+<div class="card list-card report-filter"><form method="get" class="filters">{{ form.as_div }}
+  <button class="button primary">Filtrar</button><button class="button secondary-button" name="format" value="csv">Exportar CSV</button>
+</form></div>
+<section class="kpi-grid report-kpis">
+  <article class="card kpi"><h2>Chamados</h2><strong>{{ overview.total }}</strong></article>
+  <article class="card kpi"><h2>SLA cumprido</h2><strong>{{ overview.sla|default_if_none:"—" }}{% if overview.sla != None %}%{% endif %}</strong></article>
+  <article class="card kpi"><h2>MTTR (h)</h2><strong>{{ overview.mttr|default_if_none:"—" }}</strong></article>
+  <article class="card kpi"><h2>CSAT (de 5)</h2><strong>{{ overview.csat|default_if_none:"—" }}</strong></article>
+</section>
+<section class="card list-card report-filter"><h2>Idade do backlog</h2><ul class="recent-list">
+  {% for label, count in aging.items %}<li>{{ label }} <strong>{{ count }}</strong></li>{% endfor %}
+</ul></section>
+<section class="card list-card"><h2>Desempenho por responsável</h2><div class="table-wrap"><table>
+  <thead><tr><th>Responsável</th><th>Total</th><th>Resolvidos</th><th>SLA (%)</th><th>MTTR (h)</th><th>CSAT</th></tr></thead>
+  <tbody>{% for name, row in performance %}<tr><td>{{ name }}</td><td>{{ row.total }}</td><td>{{ row.resolved }}</td><td>{{ row.sla|default_if_none:"—" }}</td><td>{{ row.mttr|default_if_none:"—" }}</td><td>{{ row.csat|default_if_none:"—" }}</td></tr>
+  {% empty %}<tr><td colspan="6">Nenhum chamado no período.</td></tr>{% endfor %}</tbody>
+</table></div></section>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% with state=ticket.sla_state %}
+  {% if state == "risco" %}<span class="badge alta">SLA em risco</span>
+  {% elif state == "vencido" %}<span class="badge down">SLA vencido</span>
+  {% elif state == "pausado" %}<span class="badge">SLA pausado</span>
+  {% endif %}
+{% endwith %}

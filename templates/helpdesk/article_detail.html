@@ -1,0 +1,7 @@
+{% extends "helpdesk/base.html" %}
+{% block title %}{{ article.title }}{% endblock %}
+{% block breadcrumb %}Base de conhecimento{% endblock %}
+{% block content %}
+<section class="page-heading"><div><a class="text-link" href="{% url 'knowledge' %}">← Voltar para a base</a><h1>{{ article.title }}</h1><p>{{ article.get_category_display }}</p></div></section>
+<article class="card form-card prose-body">{{ article.body|linebreaks }}</article>
+{% endblock %}

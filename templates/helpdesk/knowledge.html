@@ -1,0 +1,15 @@
+{% extends "helpdesk/base.html" %}
+{% block title %}Base de conhecimento{% endblock %}
+{% block breadcrumb %}Base de conhecimento{% endblock %}
+{% block content %}
+<section class="page-heading"><div><div class="eyebrow"><span></span> AUTOATENDIMENTO</div><h1>Base de conhecimento</h1><p>Encontre instruções e procedimentos antes de abrir uma solicitação.</p></div></section>
+<section class="card list-card">
+  <form method="get" class="form-stack">
+    <label for="kb-search">Pesquisar artigos</label><input id="kb-search" name="q" value="{{ search }}" type="search">
+    <label for="kb-category">Categoria</label><select id="kb-category" name="categoria"><option value="">Todas</option>
+    {% for code, label in categories %}<option value="{{ code }}"{% if category == code %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <button class="button primary">Pesquisar</button>
+  </form>
+  <ul class="recent-list">{% for article in articles %}<li><a href="{% url 'article_detail' article.pk %}">{{ article.title }}</a><span class="badge">{{ article.get_category_display }}</span></li>{% empty %}<li>Nenhum artigo encontrado.</li>{% endfor %}</ul>
+</section>
+{% endblock %}

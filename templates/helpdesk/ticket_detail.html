@@ -1,0 +1,54 @@
+{% extends "helpdesk/base.html" %}
+{% block title %}Chamado #{{ ticket.pk }}{% endblock %}
+{% block breadcrumb %}Chamado #{{ ticket.pk }}{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div><a class="text-link" href="{% url 'ticket_list' %}">← Voltar aos chamados</a><h1>{{ ticket.title }}</h1><p>Chamado #{{ ticket.pk }} · {{ ticket.get_sector_display }} · {{ ticket.get_category_display }}</p></div>
+  <span class="badge {{ ticket.status }}">{{ ticket.get_status_display }}</span>
+</section>
+<div class="detail-grid">
+  <div class="detail-main">
+    <section class="card form-card"><h2>Descrição</h2><div class="prose-body">{{ ticket.description|linebreaks }}</div>
+      <dl class="ticket-meta">
+        <div><dt>Solicitante</dt><dd>{{ ticket.requester.get_full_name|default:ticket.requester.username }}</dd></div>
+        <div><dt>Prioridade</dt><dd><span class="badge {{ ticket.priority }}">{{ ticket.get_priority_display }}</span></dd></div>
+        <div><dt>Registrado em</dt><dd>{{ ticket.created_at|date:"d/m/Y H:i" }}</dd></div>
+        <div><dt>Prazo de resolução</dt><dd>{{ ticket.sla_deadline|date:"d/m/Y H:i" }} {% include "helpdesk/sla_badge.html" %}</dd></div>
+        <div><dt>Prazo de primeira resposta</dt><dd>{{ ticket.response_deadline|date:"d/m/Y H:i" }}</dd></div>
+        {% if ticket.first_response_at %}<div><dt>Primeira resposta</dt><dd>{{ ticket.first_response_at|date:"d/m/Y H:i" }}</dd></div>{% endif %}
+        {% if ticket.resolved_at %}<div><dt>Resolvido em</dt><dd>{{ ticket.resolved_at|date:"d/m/Y H:i" }}</dd></div>{% endif %}
+      </dl>
+      {% for file in attachments %}<p><a class="text-link" href="{% url 'download_attachment' file.pk %}">{{ file.name }}</a></p>{% endfor %}
+    </section>
+    <section class="card form-card">
+      <h2>Comentários</h2>
+      <div class="comments">
+        {% for comment in comments %}
+        <article><strong>{{ comment.author.get_full_name|default:comment.author.username }}</strong><small>{{ comment.created_at|date:"d/m/Y H:i" }}</small>{% if comment.internal %}<span class="badge">Interno</span>{% endif %}<div class="prose-body">{{ comment.body|linebreaks }}</div>
+          {% for file in comment.attachments.all %}<a class="text-link" href="{% url 'download_attachment' file.pk %}">{{ file.name }}</a>{% endfor %}
+        </article>
+        {% empty %}<p class="empty">Ainda não há comentários.</p>{% endfor %}
+      </div>
+      <form method="post" enctype="multipart/form-data" class="form-stack">{% csrf_token %}<input type="hidden" name="action" value="comment">{{ comment_form.as_div }}<button class="button primary">Publicar comentário</button></form>
+    </section>
+    {% if can_rate or ticket.feedback %}
+    <section class="card form-card"><h2>Avaliação do atendimento</h2>
+      {% if can_rate %}<form method="post" class="form-stack">{% csrf_token %}<input type="hidden" name="action" value="feedback">{{ feedback_form.as_div }}<button class="button primary">Enviar avaliação</button></form>
+      {% else %}<strong>{{ ticket.feedback.score }} / 5</strong>{{ ticket.feedback.body|linebreaks }}{% endif %}
+    </section>
+    {% endif %}
+    <section class="card form-card"><h2>Linha do tempo</h2><ol class="timeline">
+      {% for event in audit_trail %}<li><strong>{{ event.actor.get_username|default:"Sistema" }}</strong> · <time datetime="{{ event.created_at|date:'c' }}">{{ event.created_at|date:"d/m/Y H:i:s" }}</time>
+        <dl>{% for field, change in event.changes.items %}<div><dt>{{ field }}</dt><dd>{{ change.de|default_if_none:"—" }} → {{ change.para|default_if_none:"—" }}</dd></div>{% endfor %}</dl>
+      </li>{% empty %}<li>Nenhuma alteração registrada.</li>{% endfor %}
+    </ol></section>
+  </div>
+  <aside class="detail-main">
+    {% if operator %}<section class="card form-card">
+    <h2>Atualizar chamado</h2>
+    <form method="post" class="form-stack">{% csrf_token %}<input type="hidden" name="action" value="status">{{ update_form.as_div }}<button class="button primary">Salvar alterações</button></form>
+    </section>{% endif %}
+    {% if articles %}<section class="card form-card"><h2>Artigos relacionados</h2><ul class="recent-list">{% for article in articles %}<li><a href="{% url 'article_detail' article.pk %}">{{ article.title }}</a></li>{% endfor %}</ul></section>{% endif %}
+  </aside>
+</div>
+{% endblock %}

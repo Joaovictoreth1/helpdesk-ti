@@ -1,0 +1,56 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}Visão geral{% endblock %} | Helpdesk TI</title>
+  {% if debug %}<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4" defer></script>{% endif %}
+  <script src="{% static 'helpdesk/workspace.js' %}"></script>
+  <link rel="stylesheet" href="{% static 'helpdesk/app.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+<a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+{% if user.is_authenticated %}
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" href="{% url 'dashboard' %}">
+      <span class="brand-icon">{% include "helpdesk/icon.html" with icon="brand" %}</span>
+      <span>Helpdesk<span class="brand-ti"> TI</span><small>OPERAÇÕES DE TI</small></span>
+    </a>
+    <nav aria-label="Navegação principal">
+      <div class="nav-label">ESPAÇO DE TRABALHO</div>
+      {% with page=request.resolver_match.url_name %}
+      <a href="{% url 'dashboard' %}" {% if page == 'dashboard' %}aria-current="page"{% endif %}>{% include "helpdesk/icon.html" with icon="dashboard" %} Visão geral</a>
+      <a href="{% url 'ticket_list' %}" {% if page == 'ticket_list' or page == 'ticket_create' or page == 'ticket_detail' %}aria-current="page"{% endif %}>{% include "helpdesk/icon.html" with icon="ticket" %} Chamados</a>
+      <a href="{% url 'board' %}" {% if page == 'board' %}aria-current="page"{% endif %}>{% include "helpdesk/icon.html" with icon="dashboard" %} Quadro Kanban</a>
+      <a href="{% url 'monitoring_list' %}" {% if page == 'monitoring_list' or page == 'device_history' %}aria-current="page"{% endif %}>{% include "helpdesk/icon.html" with icon="server" %} Infraestrutura</a>
+      <a href="{% url 'knowledge' %}" {% if page == 'knowledge' or page == 'article_detail' %}aria-current="page"{% endif %}>{% include "helpdesk/icon.html" with icon="search" %} Base de conhecimento</a>
+      {% if can_report %}<a href="{% url 'reports' %}" {% if page == 'reports' %}aria-current="page"{% endif %}>{% include "helpdesk/icon.html" with icon="activity" %} Relatórios</a>{% endif %}
+      {% endwith %}
+    </nav>
+    <div class="sidebar-footer">
+      <span class="avatar">{{ user.get_username|first|upper }}</span>
+      <span class="user-label"><strong>{{ user.get_full_name|default:user.get_username }}</strong><small>{{ user.get_username }}</small></span>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+        <button class="logout" title="Sair" aria-label="Sair">{% include "helpdesk/icon.html" with icon="logout" %}</button>
+      </form>
+    </div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <span class="breadcrumb">Central de TI <span aria-hidden="true">/</span> <strong>{% block breadcrumb %}Visão geral{% endblock %}</strong></span>
+      {% now "l, d \d\e F" as current_date %}
+      <div class="top-actions"><span class="date-label">{{ current_date|capfirst }}</span><button type="button" class="button secondary-button theme-toggle" data-theme-toggle aria-pressed="false">Alternar tema</button></div>
+    </header>
+    <main id="conteudo" class="content">{% block content %}{% endblock %}</main>
+  </div>
+</div>
+<div class="toast-stack" data-toasts aria-live="polite">{% for message in messages %}<p class="toast">{{ message }}</p>{% endfor %}</div>
+{% else %}
+<main id="conteudo" class="auth-layout">{% block anonymous %}{% endblock %}</main>
+{% endif %}
+</body>
+</html>

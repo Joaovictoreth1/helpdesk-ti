@@ -1,0 +1,29 @@
+{% extends "helpdesk/base.html" %}
+{% block title %}Quadro de chamados{% endblock %}
+{% block breadcrumb %}Quadro de chamados{% endblock %}
+{% block content %}
+<section class="page-heading"><div><div class="eyebrow"><span></span> CENTRAL DE SERVIÇOS</div><h1>Quadro de chamados</h1>
+<p>{% if operator %}Arraste um cartão ou use o seletor para atualizar o status.{% else %}Acompanhe suas solicitações por etapa.{% endif %}</p></div>
+<a class="button secondary-button" href="{% url 'ticket_list' %}">Ver em lista</a></section>
+<div class="board" data-board>
+{% for status, label, tickets in columns %}
+  <section class="card board-column" data-status="{{ status }}"><h2><span>{{ label }}</span><span class="badge" data-count>{{ tickets|length }}</span></h2>
+    <div class="board-cards">
+    {% for ticket in tickets %}
+      <article class="board-ticket" {% if operator %}draggable="true"{% endif %} data-ticket="{{ ticket.pk }}">
+        <div><small>#{{ ticket.pk }}</small> <span class="badge {{ ticket.priority }}">{{ ticket.get_priority_display }}</span></div>
+        <a class="table-title" href="{% url 'ticket_detail' ticket.pk %}">{{ ticket.title }}</a>
+        <div data-sla>{% include "helpdesk/sla_badge.html" %}</div>
+        {% if operator %}<form action="{% url 'board_status' ticket.pk %}" method="post">
+          {% csrf_token %}
+          <label class="sr-only" for="status-{{ ticket.pk }}">Status do chamado #{{ ticket.pk }}</label>
+          <select id="status-{{ ticket.pk }}" name="status">{% for key, name in statuses %}<option value="{{ key }}"{% if ticket.status == key %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+          <button class="button secondary-button">Mover</button>
+        </form>{% endif %}
+      </article>
+    {% endfor %}
+    </div>
+  </section>
+{% endfor %}
+</div>
+{% endblock %}

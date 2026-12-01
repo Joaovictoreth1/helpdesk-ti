@@ -77,11 +77,8 @@ class EnterpriseTests(TestCase):
             self.assertEqual(response.status_code, 302)
             download = reverse("download_attachment", args=[TicketAttachment.objects.get().pk])
             response = self.client.get(download)
-            try:
-                self.assertEqual(b"".join(response.streaming_content), b"privado")
-                self.assertIn("attachment", response["Content-Disposition"])
-            finally:
-                response.close()
+            self.assertEqual(b"".join(response.streaming_content), b"privado")
+            self.assertIn("attachment", response["Content-Disposition"])
             self.client.force_login(self.requester)
             self.assertNotContains(self.client.get(url), "Anotação interna")
             self.assertEqual(self.client.get(download).status_code, 404)

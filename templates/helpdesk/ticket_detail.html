@@ -1,0 +1,35 @@
+{% extends "helpdesk/base.html" %}
+{% block title %}Chamado #{{ ticket.pk }}{% endblock %}
+{% block breadcrumb %}Chamado #{{ ticket.pk }}{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div><a class="text-link" href="{% url 'ticket_list' %}">← Voltar aos chamados</a><h1>{{ ticket.title }}</h1><p>Chamado #{{ ticket.pk }} · {{ ticket.get_sector_display }} · {{ ticket.get_category_display }}</p></div>
+  <span class="badge {{ ticket.status }}">{{ ticket.get_status_display }}</span>
+</section>
+<div class="detail-grid">
+  <div class="detail-main">
+    <section class="card form-card"><h2>Descrição</h2><div class="prose-body">{{ ticket.description|linebreaks }}</div>
+      <dl class="ticket-meta">
+        <div><dt>Solicitante</dt><dd>{{ ticket.requester.get_full_name|default:ticket.requester.username }}</dd></div>
+        <div><dt>Prioridade</dt><dd><span class="badge {{ ticket.priority }}">{{ ticket.get_priority_display }}</span></dd></div>
+        <div><dt>Registrado em</dt><dd>{{ ticket.created_at|date:"d/m/Y H:i" }}</dd></div>
+        <div><dt>Prazo de SLA</dt><dd>{{ ticket.sla_deadline|date:"d/m/Y H:i" }} {% if ticket.overdue %}<span class="badge down">Vencido</span>{% endif %}</dd></div>
+        {% if ticket.resolved_at %}<div><dt>Resolvido em</dt><dd>{{ ticket.resolved_at|date:"d/m/Y H:i" }}</dd></div>{% endif %}
+      </dl>
+    </section>
+    <section class="card form-card">
+      <h2>Comentários</h2>
+      <div class="comments">
+        {% for comment in comments %}
+        <article><strong>{{ comment.author.get_full_name|default:comment.author.username }}</strong><small>{{ comment.created_at|date:"d/m/Y H:i" }}</small><div class="prose-body">{{ comment.body|linebreaks }}</div></article>
+        {% empty %}<p class="empty">Ainda não há comentários.</p>{% endfor %}
+      </div>
+      <form method="post" class="form-stack">{% csrf_token %}<input type="hidden" name="action" value="comment">{{ comment_form.as_div }}<button class="button primary">Publicar comentário</button></form>
+    </section>
+  </div>
+  <aside class="card form-card">
+    <h2>Atualizar chamado</h2>
+    <form method="post" class="form-stack">{% csrf_token %}<input type="hidden" name="action" value="status">{{ update_form.as_div }}<button class="button primary">Salvar alterações</button></form>
+  </aside>
+</div>
+{% endblock %}

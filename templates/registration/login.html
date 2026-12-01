@@ -1,0 +1,15 @@
+{% extends "helpdesk/base.html" %}
+{% block title %}Entrar{% endblock %}
+{% block anonymous %}
+<section class="card auth-card">
+  <div class="brand"><span class="brand-icon">{% include "helpdesk/icon.html" with icon="brand" %}</span><span>Helpdesk<span class="brand-ti"> TI</span></span></div>
+  <h1>Entrar na Central de TI</h1>
+  <p>Use sua conta para acessar os chamados e o monitoramento.</p>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    {{ form.as_div }}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <button class="button primary">Entrar</button>
+  </form>
+</section>
+{% endblock %}

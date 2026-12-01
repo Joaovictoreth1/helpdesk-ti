@@ -1,0 +1,15 @@
+{% extends "helpdesk/base.html" %}
+{% block title %}Novo chamado{% endblock %}
+{% block breadcrumb %}Novo chamado{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div><a class="text-link" href="{% url 'ticket_list' %}">← Voltar aos chamados</a><h1>Novo chamado</h1><p>Descreva a solicitação e informe seu setor para facilitar o atendimento.</p></div>
+</section>
+<section class="card form-card">
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <div class="form-actions"><button class="button primary">Criar chamado</button><a class="button secondary-button" href="{% url 'ticket_list' %}">Cancelar</a></div>
+  </form>
+</section>
+{% endblock %}

@@ -1,10 +1,66 @@
+from datetime import timedelta
+
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Avg, Count, F, Q
+from django.db.models.functions import TruncDate
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
 from .forms import CommentForm, TicketForm, TicketUpdateForm
 from .models import Ticket
+from .status import status_snapshot
+
+
+@login_required
+def dashboard(request):
+    today = timezone.localdate()
+    start = today - timedelta(days=13)
+    now = timezone.now()
+    active = ~Q(status__in=Ticket.FINAL_STATUSES)
+    totals = Ticket.objects.aggregate(
+        active=Count("pk", filter=active),
+        overdue=Count("pk", filter=active & Q(sla_deadline__lt=now)),
+        resolved_today=Count("pk", filter=Q(resolved_at__date=today)),
+        avg_resolution=Avg(F("resolved_at") - F("created_at")),
+    )
+    duration = totals.pop("avg_resolution")
+    average = "—"
+    if duration is not None:
+        hours, minutes = divmod(max(0, round(duration.total_seconds() / 60)), 60)
+        average = f"{hours}h {minutes:02d}m"
+    by_status = dict(Ticket.objects.values("status").annotate(count=Count("pk")).values_list("status", "count"))
+    by_sector = dict(Ticket.objects.values("sector").annotate(count=Count("pk")).values_list("sector", "count"))
+    days = [start + timedelta(days=offset) for offset in range(14)]
+    trend = dict(Ticket.objects.filter(created_at__date__range=(start, today))
+                 .annotate(day=TruncDate("created_at")).values("day").annotate(count=Count("pk"))
+                 .values_list("day", "count"))
+    sectors = sorted(
+        ((label, by_sector.get(code, 0)) for code, label in Ticket.Sector.choices),
+        key=lambda item: -item[1],
+    )
+    peak = max((value for _, value in sectors), default=1) or 1
+    return render(request, "helpdesk/dashboard.html", {
+        "kpis": [
+            ("activity", "blue", "Chamados em aberto", totals["active"], "Inclui chamados em atendimento", "open"),
+            ("clock", "amber", "SLA vencido", totals["overdue"], "Chamados que passaram do prazo", "overdue"),
+            ("check", "green", "Resolvidos hoje", totals["resolved_today"], "Concluídos desde as 00h", "resolved"),
+            ("timer", "violet", "Tempo médio de resolução", average, "Média de todos os resolvidos", "average"),
+        ],
+        "charts": {
+            "status": [by_status.get(code, 0) for code in Ticket.Status.values],
+            "statusLabels": Ticket.Status.labels,
+            "days": [day.strftime("%d/%m") for day in days],
+            "trend": [trend.get(day, 0) for day in days],
+        },
+        "statuses": [(label, by_status.get(code, 0), code) for code, label in Ticket.Status.choices],
+        "sectors": [(label, value, round(100 * value / peak)) for label, value in sectors],
+        "total_tickets": sum(by_status.values()),
+        "recent_tickets": Ticket.objects.select_related("assignee")[:5],
+        "initial_devices": status_snapshot(),
+        "monitor_demo": settings.MONITOR_DEMO,
+    })
 
 
 @login_required

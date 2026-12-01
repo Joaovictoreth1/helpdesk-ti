@@ -1,6 +1,7 @@
 from django.contrib import admin
+from django import forms
 
-from .models import Comment, Ticket
+from .models import CheckResult, Comment, Device, Ticket
 
 
 @admin.register(Ticket)
@@ -12,3 +13,34 @@ class TicketAdmin(admin.ModelAdmin):
 
 
 admin.site.register(Comment)
+
+
+class DeviceAdminForm(forms.ModelForm):
+    class Meta:
+        model = Device
+        fields = "__all__"
+        widgets = {"snmp_community": forms.PasswordInput()}
+
+    def clean_snmp_community(self):
+        return self.cleaned_data["snmp_community"] or self.instance.snmp_community
+
+
+@admin.register(Device)
+class DeviceAdmin(admin.ModelAdmin):
+    form = DeviceAdminForm
+    list_display = ("name", "kind", "host", "port", "enabled")
+    list_filter = ("kind", "enabled")
+    search_fields = ("name", "host")
+
+
+@admin.register(CheckResult)
+class CheckResultAdmin(admin.ModelAdmin):
+    list_display = ("device", "status", "latency_ms", "checked_at", "simulated")
+    list_filter = ("status", "simulated", "device")
+    readonly_fields = ("device", "status", "latency_ms", "details", "checked_at", "simulated")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False

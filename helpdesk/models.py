@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
 from django.utils import timezone
 
@@ -94,3 +95,56 @@ class Comment(models.Model):
 
     def __str__(self):
         return f"Comentário no chamado #{self.ticket_id}"
+
+
+class Device(models.Model):
+    class Type(models.TextChoices):
+        SERVER = "servidor", "Servidor"
+        SWITCH = "switch", "Switch"
+        DATABASE = "banco", "Banco de dados"
+
+    name = models.CharField("nome", max_length=100)
+    kind = models.CharField("tipo", max_length=10, choices=Type)
+    host = models.CharField("host", max_length=253, validators=[
+        RegexValidator(r"\A(?:[a-zA-Z0-9][a-zA-Z0-9.-]*|[a-fA-F0-9]*:[a-fA-F0-9:.]+)\Z",
+                       "Informe um endereço IP ou nome DNS, sem protocolo ou porta."),
+    ])
+    port = models.PositiveIntegerField("porta", validators=[MinValueValidator(1), MaxValueValidator(65535)])
+    snmp_community = models.CharField("comunidade SNMP", max_length=128, blank=True)
+    credential_key = models.CharField("referência de credenciais", max_length=32, blank=True, validators=[
+        RegexValidator(r"\A[A-Z][A-Z0-9_]*\Z", "Use letras maiúsculas, números e sublinhado."),
+    ])
+    enabled = models.BooleanField("habilitado", default=True)
+    demo_status = models.CharField(
+        "status simulado", max_length=10, choices=[("up", "Operacional"), ("down", "Indisponível")],
+        default="up",
+    )
+
+    class Meta:
+        ordering = ("pk",)
+        verbose_name = "dispositivo"
+
+    def __str__(self):
+        return self.name
+
+
+class CheckResult(models.Model):
+    class Status(models.TextChoices):
+        UP = "up", "Operacional"
+        DOWN = "down", "Indisponível"
+
+    device = models.ForeignKey(Device, on_delete=models.CASCADE, related_name="results")
+    status = models.CharField("status", max_length=10, choices=Status)
+    latency_ms = models.FloatField("latência (ms)", null=True, blank=True)
+    details = models.JSONField("detalhes", default=dict, blank=True)
+    checked_at = models.DateTimeField("verificado em", auto_now_add=True)
+    simulated = models.BooleanField("simulado", default=False)
+
+    class Meta:
+        ordering = ("-checked_at", "-pk")
+        indexes = [models.Index(fields=("device", "simulated", "-checked_at", "-id"))]
+        verbose_name = "resultado de verificação"
+        verbose_name_plural = "resultados de verificação"
+
+    def __str__(self):
+        return f"{self.device}: {self.get_status_display()}"

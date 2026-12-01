@@ -36,7 +36,8 @@
   <div class="workspace">
     <header class="topbar">
       <span class="breadcrumb">Central de TI <span aria-hidden="true">/</span> <strong>{% block breadcrumb %}Visão geral{% endblock %}</strong></span>
-      <span class="date-label">{{ "now"|date:"l, d \d\e F"|capfirst }}</span>
+      {% now "l, d \d\e F" as current_date %}
+      <span class="date-label">{{ current_date|capfirst }}</span>
     </header>
     <main id="conteudo" class="content">{% block content %}{% endblock %}</main>
   </div>

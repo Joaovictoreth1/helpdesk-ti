@@ -3,12 +3,14 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
-from helpdesk.models import Comment, Device, Ticket
+from helpdesk.access import MANAGER, REQUESTER, TECHNICIAN
+from helpdesk.models import Article, Comment, Device, Feedback, Ticket
 
 DEMO_USERNAME = "demo"
 DEMO_PASSWORD = "DemoHelpdesk2026!"
@@ -38,6 +40,14 @@ DEVICES = [
     ("Switch do 2º Andar", "switch", "sw-02.demo.invalid", 161, "down"),
 ]
 
+ARTICLES = [
+    ("Como solicitar ou recuperar acessos", "acesso", "Informe o sistema, seu setor e a mensagem recebida. Nunca envie senhas."),
+    ("O que verificar quando a VPN não conecta", "rede", "Confirme a conexão com a internet e anote o horário e o código do erro."),
+    ("Notebook sem imagem no monitor externo", "hardware", "Confira a entrada no monitor, reconecte o cabo e teste a opção Duplicar."),
+    ("Como pedir a instalação de um aplicativo", "software", "Informe o nome, a versão e a necessidade de negócio no chamado."),
+    ("Dados para reportar indisponibilidade", "infra", "Informe o serviço, o horário aproximado e o impacto para os usuários."),
+]
+
 
 class Command(BaseCommand):
     help = "Cria dados fictícios em um banco local de demonstração."
@@ -46,25 +56,51 @@ class Command(BaseCommand):
         if not (settings.DEBUG and settings.MONITOR_DEMO):
             raise CommandError("Use apenas com DJANGO_DEBUG=1 e MONITOR_DEMO=1.")
         with transaction.atomic():
-            users = get_user_model().objects
-            demo, created = users.get_or_create(username=DEMO_USERNAME, defaults={"first_name": "Equipe de TI"})
-            if not created and not demo.check_password(DEMO_PASSWORD):
-                raise CommandError("O usuário demo já existe com outra senha; use uma base de demonstração separada.")
-            if created:
-                demo.set_password(DEMO_PASSWORD)
-                demo.save(update_fields=["password"])
-            analyst, created = users.get_or_create(username="analista-demo", defaults={"first_name": "Marina"})
-            if created:
-                analyst.set_unusable_password()
-                analyst.save(update_fields=["password"])
+            demo = self.account(DEMO_USERNAME, "Equipe de TI", MANAGER)
+            self.account("gestor", "Camila Santos", MANAGER)
+            analyst = self.account("tecnico", "Marina Duarte", TECHNICIAN)
+            requester = self.account("solicitante", "Rafael Costa", REQUESTER)
             if not Ticket.objects.filter(requester=demo).exists():
                 self.seed_tickets(demo, analyst)
+            if not requester.requested_tickets.exists():
+                ticket = Ticket(title="Acesso ao portal de serviços", sector=Ticket.Sector.OPERACOES,
+                                category=Ticket.Category.ACESSO, requester=requester,
+                                description="Solicitação fictícia para demonstrar a jornada do solicitante.")
+                ticket.save(actor=requester, notifications=False)
+                ticket.assignee = analyst
+                ticket.status = Ticket.Status.RESOLVED
+                ticket.save(actor=analyst, notifications=False)
+                Ticket(title="Configuração do acesso remoto", sector=Ticket.Sector.OPERACOES,
+                       category=Ticket.Category.REDE, requester=requester, assignee=analyst,
+                       description="Chamado fictício resolvido, disponível para avaliação na demo.",
+                       status=Ticket.Status.RESOLVED, first_response_at=timezone.now()).save(
+                    actor=analyst, notifications=False,
+                )
+            for ticket in Ticket.objects.filter(requester__in=[demo, requester], status__in=Ticket.FINAL_STATUSES):
+                if ticket.title == "Configuração do acesso remoto" and ticket.requester_id == requester.pk:
+                    continue
+                Feedback.objects.get_or_create(ticket=ticket, defaults={"score": 4 + ticket.pk % 2,
+                                                                         "body": "Atendimento registrado na demo."})
+                if not ticket.audit_trail.exists():
+                    ticket.save(actor=analyst, notifications=False)
+            for title, category, body in ARTICLES:
+                Article.objects.get_or_create(title=title, defaults={"category": category, "body": body})
             for name, kind, host, port, status in DEVICES:
                 Device.objects.get_or_create(host=host, port=port, defaults={
                     "name": name, "kind": kind, "demo_status": status,
                 })
         call_command("monitorar", once=True, stdout=self.stdout)
         self.stdout.write(self.style.SUCCESS("Ambiente de demonstração preparado."))
+
+    def account(self, username, name, role):
+        user, created = get_user_model().objects.get_or_create(username=username, defaults={"first_name": name})
+        if created:
+            user.set_password(DEMO_PASSWORD)
+            user.save(update_fields=["password"])
+        elif not user.check_password(DEMO_PASSWORD):
+            raise CommandError(f"O usuário {username} já existe com outra senha; use uma base demo separada.")
+        user.groups.add(Group.objects.get(name=role))
+        return user
 
     def seed_tickets(self, demo, analyst):
         rng = random.Random(27)
@@ -89,12 +125,14 @@ class Command(BaseCommand):
             resolved = None
             if status in Ticket.FINAL_STATUSES:
                 resolved = now if index == 3 else created + timedelta(minutes=rng.randint(25, 310))
-            ticket = Ticket.objects.create(
+            ticket = Ticket(
                 title=title, sector=sector, category=category, priority=priority, status=status,
                 requester=demo, assignee=analyst if status != Ticket.Status.OPEN else None,
                 description="Solicitação fictícia registrada para demonstrar o fluxo de suporte de TI. "
                             "Validar o impacto com o solicitante e registrar o diagnóstico.",
                 created_at=created, resolved_at=resolved,
+                first_response_at=created + timedelta(minutes=20) if status != Ticket.Status.OPEN else None,
             )
+            ticket.save(actor=demo, notifications=False)
             if index == 2:
                 Comment.objects.create(ticket=ticket, author=demo, body="A equipe já iniciou a verificação.")

@@ -4,7 +4,7 @@ Painel interno para registrar e acompanhar chamados de TI e verificar a disponib
 
 ## Demonstração local
 
-Requisitos: Python 3.12 e acesso à internet para instalar as dependências. A interface usa Tailwind via CDN e Chart.js; sem o Chart.js, os valores do gráfico de volume são exibidos em texto.
+Requisitos: Python 3.12 e acesso à internet para instalar as dependências. A interface tem estilos locais, Tailwind via CDN para desenvolvimento e Chart.js; sem o Chart.js, os dados do gráfico de volume são exibidos em texto.
 
 ```bash
 python -m venv .venv
@@ -16,7 +16,15 @@ python manage.py seed_demo
 python manage.py runserver 8000
 ```
 
-Acesse **http://localhost:8000/**. Entre com **demo** / **DemoHelpdesk2026!**. Use essa conta somente em uma base de demonstração. A carga cria chamados de vários setores e quatro equipamentos, incluindo um switch indisponível.
+Acesse **http://localhost:8000/**. A senha de todos os usuários fictícios é **`DemoHelpdesk2026!`**.
+
+| Usuário demo | Grupo | Acesso |
+|---|---|---|
+| `demo` ou `gestor` | gestor | Toda a fila, relatórios, exportação CSV e arquivamento via API |
+| `tecnico` | técnico | Toda a fila, atribuição, status e comentários internos |
+| `solicitante` | solicitante | Cria e acompanha somente seus chamados, comenta publicamente e avalia o atendimento |
+
+Contas sem grupo de operação também ficam restritas aos próprios chamados. Use essas contas somente na demo. A carga cria chamados, artigos, avaliações e quatro dispositivos fictícios, incluindo um switch indisponível.
 
 ### Docker Compose (Django + PostgreSQL)
 
@@ -27,20 +35,37 @@ docker compose up --build -d
 docker compose exec web python manage.py seed_demo
 ```
 
-O Compose usa PostgreSQL independentemente de `DB_ENGINE` no `.env` e mantém os dados no volume `postgres-data`. Fora do Compose, defina `DB_ENGINE=postgresql` e os parâmetros `POSTGRES_*` para trocar o SQLite por um PostgreSQL existente. O PostgreSQL monitorado não precisa ser o mesmo usado para armazenar os chamados.
+O Compose usa PostgreSQL independentemente de `DB_ENGINE` no `.env` e mantém os dados no volume `postgres-data` e os arquivos em `attachments`. Fora do Compose, defina `DB_ENGINE=postgresql` e os parâmetros `POSTGRES_*` para trocar o SQLite por um PostgreSQL existente. O PostgreSQL monitorado não precisa ser o mesmo usado para armazenar os chamados.
 
 ## Como funciona
 
-- **Chamados:** crie, pesquise por título, descrição ou número, filtre por status, prioridade, setor ou categoria, atribua um responsável e registre comentários. O SLA é contado em horas corridas a partir da abertura: baixa **72h**, média **24h**, alta **8h**, crítica **2h**. Resolução ou fechamento interrompem o SLA; reabrir volta a usar o prazo original.
-- **Dashboard:** mostra chamados não concluídos, SLAs vencidos, resoluções de hoje e duração média dos chamados concluídos. Os gráficos mostram status, setor e abertura por dia nos últimos 14 dias. As datas usam o horário de São Paulo.
+- **Chamados:** lista com filtros, busca e Kanban por status. Técnicos e gestores podem arrastar cartões ou usar o seletor. A trilha de auditoria mostra as alterações de campos feitas pelo aplicativo.
+- **Atendimento:** procure artigos por categoria e receba sugestões ao abrir o chamado. Anexe PDF, PNG, JPEG ou TXT (UTF-8), até 5 MB, no chamado ou no comentário. Comentários internos e seus anexos ficam restritos à equipe. O solicitante pode avaliar um chamado finalizado com nota de 1 a 5 e comentário.
+- **Dashboard e relatórios:** acompanhe chamados em aberto, SLAs, tempo médio e satisfação (CSAT). Gestores filtram relatórios pela data de abertura, com SLA cumprido, MTTR, idade da fila, desempenho por responsável e CSV. SLA cumprido exige primeira resposta e resolução dentro dos prazos; o MTTR é o tempo corrido até a resolução. Horário: São Paulo.
 - **Infraestrutura:** `monitorar` é responsável pelas verificações; o endpoint autenticado `/api/status/` apenas lê a última verificação de cada dispositivo habilitado. O navegador consulta esse endpoint a cada 30 segundos; mantenha o processo de monitoramento ativo para renovar os dados.
 
 ```bash
 python manage.py monitorar --once
 python manage.py monitorar --loop --interval 30
+python manage.py escalar_sla
 # No Compose, execute o monitor em um terminal separado:
 docker compose exec web python manage.py monitorar --loop --interval 30
 ```
+
+### SLA e notificações
+
+| Prioridade | Primeira resposta | Resolução |
+|---|---:|---:|
+| Baixa | 8 h | 72 h |
+| Média | 4 h | 24 h |
+| Alta | 2 h | 8 h |
+| Crítica | 30 min | 2 h |
+
+Os prazos usam horas corridas desde a abertura e pausam enquanto o chamado está **Aguardando**. A primeira resposta é um comentário público da equipe ou uma alteração de status pela equipe. O painel sinaliza risco após 80% do prazo consumido. Agende `escalar_sla` no ambiente para avisar os gestores com e-mail cadastrado na primeira violação por chamado. A abertura, atribuição e alteração de status também disparam e-mails; o backend padrão escreve no console. Para SMTP, configure as variáveis `DJANGO_EMAIL_*`.
+
+### API REST
+
+A documentação OpenAPI interativa está em **/api/docs/**. A API em **/api/v1/tickets/** aceita `Authorization: Token <token>`. Gere tokens pelo Django Admin para contas individuais; guarde-os como credenciais e revogue tokens não usados. Comentários e status ficam em `/api/v1/tickets/<id>/comments/` e `/api/v1/tickets/<id>/status/`. As mesmas regras de acesso se aplicam; o DELETE do gestor arquiva o chamado e mantém a auditoria.
 
 ## Conectar à infraestrutura real
 
@@ -59,7 +84,7 @@ Para o banco, configure `MONITOR_ERP_USER`, `MONITOR_ERP_PASSWORD` e `MONITOR_ER
 
 Defina `MONITOR_AUTO_TICKET=1` se quiser abrir um chamado crítico na primeira falha e após cada nova queda depois de uma recuperação. Falhas consecutivas não geram novos chamados. O histórico simulado não é usado como estado real. A indicação de hora no painel permite reconhecer a última leitura; um monitor parado não equivale a um dispositivo indisponível.
 
-**Escopo deste protótipo:** todos os usuários autenticados compartilham os chamados. Não exponha o servidor de desenvolvimento ou a base demo. Antes de um piloto corporativo, combine com o time de TI o controle de acesso, a retenção dos dados, as permissões de monitoramento e a implantação com HTTPS/servidor WSGI apropriado. Não versione `.env` nem credenciais reais.
+**Antes de um piloto:** não exponha o servidor de desenvolvimento ou a base demo. Configure `DJANGO_DEBUG=0`, segredo próprio, hosts permitidos, HTTPS e um servidor WSGI. A configuração de produção ativa cookies seguros, redirecionamento HTTPS, HSTS e CSP. Em implantação com múltiplos processos, aplique também o limite de login no proxy: o limite local usa cache por processo. Os anexos não são públicos; use armazenamento privado, política de retenção e uma etapa antivírus antes de lidar com arquivos reais. Alinhe permissões de monitoramento, acesso aos grupos e backups com o time de TI. Não versione `.env` nem credenciais reais.
 
 ## Capturas de tela
 
@@ -67,11 +92,13 @@ Defina `MONITOR_AUTO_TICKET=1` se quiser abrir um chamado crítico na primeira f
 
 ![Cartões de monitoramento com detalhes dos equipamentos](docs/screenshots/monitoramento.png)
 
+![Quadro Kanban no tema escuro](docs/screenshots/kanban.png)
+
 ## Testes
 
 ```bash
-python manage.py test
+DJANGO_SSL_REDIRECT=0 python manage.py test
 python manage.py makemigrations --check --dry-run
 ```
 
-A CI roda com SQLite. Os testes cobrem SLA, autenticação, fluxo de chamados, métricas, endpoint autenticado, sondas com mocks e a criação opcional de incidentes.
+A CI roda com SQLite. Os testes cobrem SLA e escalonamento, escopo por perfil, auditoria, Kanban, base de conhecimento, CSAT, relatórios, anexos privados, segurança do login, API com token e monitoramento com sondas simuladas.

@@ -21,7 +21,8 @@ class Command(BaseCommand):
             raise CommandError("O intervalo deve ser de pelo menos um segundo.")
         try:
             while True:
-                close_old_connections()
+                if options["loop"]:
+                    close_old_connections()
                 for device in Device.objects.filter(enabled=True):
                     reading = run_probe(device)
                     result, ticket = record_probe(device, reading)

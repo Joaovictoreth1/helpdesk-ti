@@ -21,9 +21,11 @@
     </a>
     <nav aria-label="Navegação principal">
       <div class="nav-label">ESPAÇO DE TRABALHO</div>
-      <a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>{% include "helpdesk/icon.html" with icon="dashboard" %} Visão geral</a>
-      <a href="{% url 'ticket_list' %}" {% if request.resolver_match.url_name != 'dashboard' %}aria-current="page"{% endif %}>{% include "helpdesk/icon.html" with icon="ticket" %} Chamados</a>
-      <a href="{% url 'dashboard' %}#infraestrutura">{% include "helpdesk/icon.html" with icon="server" %} Infraestrutura</a>
+      {% with page=request.resolver_match.url_name %}
+      <a href="{% url 'dashboard' %}" {% if page == 'dashboard' %}aria-current="page"{% endif %}>{% include "helpdesk/icon.html" with icon="dashboard" %} Visão geral</a>
+      <a href="{% url 'ticket_list' %}" {% if page == 'ticket_list' or page == 'ticket_create' or page == 'ticket_detail' %}aria-current="page"{% endif %}>{% include "helpdesk/icon.html" with icon="ticket" %} Chamados</a>
+      <a href="{% url 'monitoring_list' %}" {% if page == 'monitoring_list' or page == 'device_history' %}aria-current="page"{% endif %}>{% include "helpdesk/icon.html" with icon="server" %} Infraestrutura</a>
+      {% endwith %}
     </nav>
     <div class="sidebar-footer">
       <span class="avatar">{{ user.get_username|first|upper }}</span>

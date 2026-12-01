@@ -9,7 +9,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from .forms import CommentForm, TicketForm, TicketUpdateForm
-from .models import Ticket
+from .models import Device, Ticket
 from .status import status_snapshot
 
 
@@ -60,6 +60,25 @@ def dashboard(request):
         "recent_tickets": Ticket.objects.select_related("assignee")[:5],
         "initial_devices": status_snapshot(),
         "monitor_demo": settings.MONITOR_DEMO,
+    })
+
+
+@login_required
+def monitoring_list(request):
+    return render(request, "helpdesk/monitoring_list.html", {
+        "devices": status_snapshot(),
+        "monitor_demo": settings.MONITOR_DEMO,
+    })
+
+
+@login_required
+def device_history(request, pk):
+    device = get_object_or_404(Device, pk=pk, enabled=True)
+    results = device.results.filter(simulated=settings.MONITOR_DEMO)
+    return render(request, "helpdesk/device_history.html", {
+        "device": device,
+        "monitor_demo": settings.MONITOR_DEMO,
+        "page_obj": Paginator(results, 20).get_page(request.GET.get("page")),
     })
 
 

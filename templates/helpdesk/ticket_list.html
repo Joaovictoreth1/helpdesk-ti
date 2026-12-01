@@ -35,7 +35,7 @@
   </div>
   <nav class="pagination" aria-label="Páginas de chamados">
     {% if page_obj.has_previous %}<a class="text-link" href="{% querystring page=page_obj.previous_page_number %}">Anterior</a>{% endif %}
-    <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }} · {{ page_obj.paginator.count }} chamados</span>
+    <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }} · {{ page_obj.paginator.count }} chamado{{ page_obj.paginator.count|pluralize }}</span>
     {% if page_obj.has_next %}<a class="text-link" href="{% querystring page=page_obj.next_page_number %}">Próxima</a>{% endif %}
   </nav>
 </section>

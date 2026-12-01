@@ -85,3 +85,13 @@ class TicketTests(TestCase):
         self.assertEqual(response.context["charts"]["status"], [1, 0, 1, 1, 1])
         self.assertEqual(sum(response.context["charts"]["trend"]), 3)
         self.assertEqual(len(response.context["charts"]["days"]), 14)
+
+    def test_ticket_count_uses_singular_only_for_one_result(self):
+        self.client.force_login(self.user)
+        self.create_ticket()
+        self.create_ticket(title="Instalação de programa")
+        url = reverse("ticket_list")
+        self.assertContains(self.client.get(url, {"q": "sem resultados"}), "· 0 chamados")
+        singular = self.client.get(url, {"q": "portal"})
+        self.assertContains(singular, "<span>Página 1 de 1 · 1 chamado</span>", html=True)
+        self.assertContains(self.client.get(url), "· 2 chamados")

@@ -87,3 +87,5 @@ LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "login"
 MONITOR_DEMO = flag("MONITOR_DEMO")
 MONITOR_AUTO_TICKET = flag("MONITOR_AUTO_TICKET")
+EMAIL_BACKEND = os.getenv("DJANGO_EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
+DEFAULT_FROM_EMAIL = os.getenv("DJANGO_FROM_EMAIL", "helpdesk@localhost")

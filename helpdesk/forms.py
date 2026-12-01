@@ -1,5 +1,6 @@
 from django import forms
 
+from .access import operators
 from .models import Comment, Ticket
 
 
@@ -17,11 +18,16 @@ class TicketUpdateForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["assignee"].queryset = self.fields["assignee"].queryset.filter(is_active=True)
+        self.fields["assignee"].queryset = operators()
 
 
 class CommentForm(forms.ModelForm):
+    def __init__(self, *args, operator=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not operator:
+            self.fields.pop("internal")
+
     class Meta:
         model = Comment
-        fields = ("body",)
+        fields = ("body", "internal")
         widgets = {"body": forms.Textarea(attrs={"rows": 3, "placeholder": "Registre uma atualização..."})}

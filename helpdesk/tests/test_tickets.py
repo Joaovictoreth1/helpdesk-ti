@@ -1,11 +1,13 @@
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
 from helpdesk.models import Comment, Ticket
+from helpdesk.access import TECHNICIAN
 
 
 class TicketTests(TestCase):
@@ -46,6 +48,7 @@ class TicketTests(TestCase):
             self.assertRedirects(self.client.get(url), reverse("login") + "?next=" + url)
 
     def test_create_find_update_and_comment(self):
+        self.user.groups.add(Group.objects.get(name=TECHNICIAN))
         self.client.force_login(self.user)
         response = self.client.post(reverse("ticket_create"), {
             "title": "Notebook sem áudio", "description": "Som intermitente", "sector": Ticket.Sector.TI,
@@ -95,3 +98,30 @@ class TicketTests(TestCase):
         singular = self.client.get(url, {"q": "portal"})
         self.assertContains(singular, "<span>Página 1 de 1 · 1 chamado</span>", html=True)
         self.assertContains(self.client.get(url), "· 2 chamados")
+
+    def test_requester_cannot_access_other_tickets_or_change_status(self):
+        self.client.force_login(self.user)
+        own = self.create_ticket()
+        other = self.create_ticket(title="Privado", requester=get_user_model().objects.create_user("outra"))
+        self.assertNotContains(self.client.get(reverse("ticket_list")), other.title)
+        self.assertEqual(self.client.get(reverse("ticket_detail", args=[other.pk])).status_code, 404)
+        self.assertEqual(self.client.post(reverse("ticket_detail", args=[own.pk]),
+                                          {"action": "status", "status": "fechado"}).status_code, 403)
+
+    def test_waiting_freezes_resolution_and_changes_are_audited(self):
+        ticket = self.create_ticket()
+        deadline = ticket.sla_deadline
+        paused_at = timezone.now()
+        with self.settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend"):
+            from unittest.mock import patch
+            with patch("helpdesk.models.timezone.now", return_value=paused_at):
+                ticket.status = Ticket.Status.WAITING
+                ticket.save(actor=self.user, update_fields=["status"])
+            with patch("helpdesk.models.timezone.now", return_value=paused_at + timedelta(hours=30)):
+                self.assertEqual(ticket.sla_state, "pausado")
+                ticket.status = Ticket.Status.IN_PROGRESS
+                ticket.save(actor=self.user, update_fields=["status"])
+        self.assertEqual(ticket.sla_deadline, deadline + timedelta(hours=30))
+        audit = ticket.audit_trail.first()
+        self.assertEqual(audit.actor, self.user)
+        self.assertEqual(audit.changes["status"], {"de": "aguardando", "para": "andamento"})

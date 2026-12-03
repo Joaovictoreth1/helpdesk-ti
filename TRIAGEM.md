@@ -1,0 +1,16 @@
+# Triagem de chamados
+
+1. Confirme qual serviço está afetado e quando o problema começou. Registre o
+   horário com fuso e descreva o impacto observado, separando fatos de hipóteses.
+2. Classifique o impacto:
+   - **Crítico:** serviço compartilhado indisponível, sem alternativa conhecida.
+   - **Alto:** degradação relevante ou indisponibilidade com alternativa temporária.
+   - **Normal:** problema localizado sem bloqueio importante.
+3. Registre um responsável e a próxima ação. Se já houver um incidente para
+   a mesma causa, associe o novo relato ao chamado original.
+4. Registre a recuperação somente após confirmação do usuário ou verificação
+   de que o serviço voltou. Anote o que foi verificado e quando.
+
+Não copie credenciais, tokens, endereços internos completos nem dados pessoais
+para issues. Use um canal autorizado para evidências que precisem de acesso
+restrito.

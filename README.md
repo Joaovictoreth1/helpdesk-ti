@@ -18,3 +18,9 @@ subir nem dados de demonstração para importar.
 
 As verificações devem ser somente leitura. Não use credenciais administrativas
 nem dados reais de usuários em demonstrações, issues ou exemplos.
+
+## Exemplo para entrevista de suporte N1/N2
+
+[Incidente simulado: coletor sem acesso à aplicação](CASO-01.md).
+O exercício mostra como confirmar o impacto, distinguir ausência de sinal de
+falha e documentar a passagem de turno. Todos os dados são fictícios.

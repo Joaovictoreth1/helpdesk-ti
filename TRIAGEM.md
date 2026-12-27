@@ -24,6 +24,10 @@ antes de atribuir os dois sinais à mesma causa.
 
 ## Passagem de turno
 
+Se o problema voltar, vincule o novo relato ao chamado anterior. Registre
+quando o serviço voltou a falhar e confirme de novo o impacto antes de repetir
+a mesma ação: o sintoma pode ser igual mesmo quando a causa mudou.
+
 Antes de repassar um chamado, registre o impacto conhecido, a última evidência
 válida, as verificações já feitas, o responsável atual e a próxima ação com
 prazo. Indique explicitamente o que ainda não foi confirmado. Veja um exemplo

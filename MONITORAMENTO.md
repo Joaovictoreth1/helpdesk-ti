@@ -12,5 +12,9 @@ diferencie **saudável**, **falha verificada** e **sem dados recentes**. Mostre
 o horário da última verificação, inclusive quando nenhum teste recente tiver
 sido concluído.
 
+Ao abrir um chamado por atraso na coleta, registre a idade da última amostra
+válida e a frequência esperada da verificação. Se outra estação responder,
+registre esse resultado separadamente: ele não atualiza a amostra do coletor.
+
 Valide primeiro com serviços de teste e simule perda de resposta, erro de
 autenticação e perda de acesso ao coletor antes de habilitar notificações.

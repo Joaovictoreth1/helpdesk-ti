@@ -16,5 +16,10 @@ Ao abrir um chamado por atraso na coleta, registre a idade da última amostra
 válida e a frequência esperada da verificação. Se outra estação responder,
 registre esse resultado separadamente: ele não atualiza a amostra do coletor.
 
+Para testar uma coleta programada, simule duas execuções: uma com resposta
+válida e outra sem resposta. Na segunda, o horário da última amostra válida
+deve permanecer o mesmo, enquanto a tentativa malsucedida recebe seu próprio
+horário e resultado.
+
 Valide primeiro com serviços de teste e simule perda de resposta, erro de
 autenticação e perda de acesso ao coletor antes de habilitar notificações.

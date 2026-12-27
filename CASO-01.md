@@ -30,6 +30,14 @@ coletas válidas e repetir a consulta do usuário de teste. Se a consulta falhar
 não encerrar só porque o painel voltou a ficar verde. Como prevenção, propor
 um alerta separado para coleta atrasada.
 
+### Exemplo de repasse às 09:15
+
+> Aplicação de chamados, ambiente de teste (UTC−03): última coleta válida
+> às 09:05. O coletor excedeu o prazo de 3 s às 09:13; a estação de suporte
+> recebeu HTTP 200 às 09:15. A consulta de teste funcionou às 09:12.
+> Impacto conhecido: ausência de dados recentes no painel. Próxima ação:
+> N2 verificar a configuração autorizada do coletor; causa ainda não confirmada.
+
 ### Variação: o painel voltou, mas a consulta falha
 
 Se a coleta voltar às 09:28 e a consulta do usuário falhar, mantenha o

@@ -19,6 +19,13 @@ subir nem dados de demonstração para importar.
 As verificações devem ser somente leitura. Não use credenciais administrativas
 nem dados reais de usuários em demonstrações, issues ou exemplos.
 
+### Fora do escopo inicial
+
+O painel não corrige falhas automaticamente, não executa comandos nos
+equipamentos e não substitui a validação do responsável pelo serviço.
+Registre recomendações no chamado e encaminhe mudanças ao N2.
+
+
 ## Exemplo para entrevista de suporte N1/N2
 
 [Incidente simulado: coletor sem acesso à aplicação](CASO-01.md).

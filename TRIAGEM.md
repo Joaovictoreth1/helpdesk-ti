@@ -15,6 +15,13 @@ Não copie credenciais, tokens, endereços internos completos nem dados pessoais
 para issues. Use um canal autorizado para evidências que precisem de acesso
 restrito.
 
+## Reclassificação
+
+Ao mudar a classificação, anote o impacto anterior, o novo impacto, a
+evidência que motivou a mudança e o horário. Se surgir um relato de falha
+de usuário durante um alerta de coleta, confirme esse fluxo separadamente
+antes de atribuir os dois sinais à mesma causa.
+
 ## Passagem de turno
 
 Antes de repassar um chamado, registre o impacto conhecido, a última evidência

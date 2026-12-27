@@ -14,3 +14,10 @@
 Não copie credenciais, tokens, endereços internos completos nem dados pessoais
 para issues. Use um canal autorizado para evidências que precisem de acesso
 restrito.
+
+## Passagem de turno
+
+Antes de repassar um chamado, registre o impacto conhecido, a última evidência
+válida, as verificações já feitas, o responsável atual e a próxima ação com
+prazo. Indique explicitamente o que ainda não foi confirmado. Veja um exemplo
+no [exercício do coletor](CASO-01.md).

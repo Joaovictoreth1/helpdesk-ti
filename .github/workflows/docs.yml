@@ -1,0 +1,39 @@
+name: Verify documentation
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check relative Markdown links
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          from subprocess import check_output
+          from urllib.parse import unquote, urlsplit
+
+          files = check_output(["git", "ls-files", "-z", "--", "*.md"]).decode().split("\0")
+          tracked = set(check_output(["git", "ls-files", "-z"]).decode().split("\0"))
+          root = Path.cwd()
+          checked = 0
+          errors = []
+          for file in filter(None, files):
+              source = Path(file)
+              for raw in re.findall(r"\]\(([^()\s]+)\)", source.read_text(encoding="utf-8")):
+                  link = urlsplit(raw)
+                  if link.scheme or link.netloc or not link.path:
+                      continue
+                  checked += 1
+                  target = (source.parent / unquote(link.path)).resolve()
+                  if not target.is_relative_to(root) or target.relative_to(root).as_posix() not in tracked:
+                      errors.append(f"{source}: {raw}")
+          if errors:
+              raise SystemExit("Links locais inválidos:\n" + "\n".join(errors))
+          print(f"{checked} links locais verificados.")
+          PY

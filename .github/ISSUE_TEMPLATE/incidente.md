@@ -12,6 +12,9 @@ title: "[Incidente] "
 
 **Sinais observados e verificações já feitas:**
 
+**Última verificação válida:** data, hora, fuso, origem e resultado.
+Se não houver uma verificação válida, informe que o estado não foi confirmado.
+
 **Próxima ação e responsável, se conhecidos:**
 
 Não inclua senhas, tokens, dados pessoais ou logs de produção sem anonimizar.

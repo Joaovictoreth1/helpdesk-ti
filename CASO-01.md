@@ -30,6 +30,12 @@ coletas válidas e repetir a consulta do usuário de teste. Se a consulta falhar
 não encerrar só porque o painel voltou a ficar verde. Como prevenção, propor
 um alerta separado para coleta atrasada.
 
+### Variação: o painel voltou, mas a consulta falha
+
+Se a coleta voltar às 09:28 e a consulta do usuário falhar, mantenha o
+chamado aberto. Registre a recuperação do coletor separadamente do impacto
+no fluxo do usuário e reavalie a classificação com o N2.
+
 Use [Triagem](TRIAGEM.md) e [Sinais de monitoramento](MONITORAMENTO.md) para
 discutir o que mudaria se o usuário também recebesse erro ou se apenas ICMP
 respondesse.

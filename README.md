@@ -24,3 +24,13 @@ nem dados reais de usuários em demonstrações, issues ou exemplos.
 [Incidente simulado: coletor sem acesso à aplicação](CASO-01.md).
 O exercício mostra como confirmar o impacto, distinguir ausência de sinal de
 falha e documentar a passagem de turno. Todos os dados são fictícios.
+
+Para praticar, leia a tabela do caso até 09:15 e escreva uma passagem N1 → N2
+antes de consultar o desfecho. Inclua o que funcionou, o que falhou, a última
+verificação válida e o impacto conhecido. Confira sua resposta com o critério
+de fechamento do caso.
+
+Use o [roteiro de triagem](TRIAGEM.md) para classificar o chamado e a
+[referência de monitoramento](MONITORAMENTO.md) para interpretar sinais
+ausentes. O [modelo de incidente](.github/ISSUE_TEMPLATE/incidente.md) serve
+para registrar o exercício sem publicar dados reais.
